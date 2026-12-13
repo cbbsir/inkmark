@@ -1,0 +1,1387 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ---------------- App Shell ---------------- */
+.inkmark-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
+}
+
+.inkmark-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 8px 0 4px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.inkmark-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 8px;
+}
+
+.inkmark-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-top-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ---------------- TabBar ---------------- */
+.inkmark-tabbar {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  gap: 2px;
+}
+
+.inkmark-tabbar-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  height: 100%;
+  padding: 4px 0;
+}
+
+.inkmark-tabbar-list::-webkit-scrollbar {
+  display: none;
+}
+
+.inkmark-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  max-width: 210px;
+  padding: 0 8px 0 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+  flex-shrink: 0;
+}
+
+.inkmark-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-tab.is-active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.inkmark-tab-icon {
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.inkmark-tab-conflict-icon {
+  color: #d97706;
+  flex-shrink: 0;
+}
+
+.inkmark-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-tab-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.inkmark-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.inkmark-tab:hover .inkmark-tab-close,
+.inkmark-tab.is-active .inkmark-tab-close {
+  opacity: 1;
+}
+
+.inkmark-tab-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-tab-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.inkmark-tab-new:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ---------------- Main Layout ---------------- */
+.inkmark-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ---------------- Sidebar ---------------- */
+.inkmark-sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  user-select: none;
+  min-height: 0;
+}
+
+.inkmark-sidebar-tabs {
+  display: flex;
+  padding: 6px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inkmark-sidebar-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.inkmark-sidebar-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-sidebar-tab.is-active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.inkmark-sidebar-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.inkmark-workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.inkmark-workspace-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-workspace-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.inkmark-workspace-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-workspace-actions button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-tree-scroll,
+.inkmark-outline-scroll,
+.inkmark-search-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0 16px;
+}
+
+.inkmark-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding-right: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-tree-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-tree-item.is-active {
+  background: var(--bg-active);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.inkmark-tree-spacer {
+  width: 13px;
+  flex-shrink: 0;
+}
+
+.inkmark-tree-icon {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.inkmark-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-outline-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-outline-item.level-1 {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inkmark-outline-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-outline-item.is-active {
+  color: var(--accent);
+  background: var(--bg-active);
+  font-weight: 500;
+}
+
+.inkmark-sidebar-empty {
+  padding: 20px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.inkmark-sidebar-empty-box {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.inkmark-recent-list {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.inkmark-recent-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  padding-left: 6px;
+}
+
+.inkmark-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.inkmark-recent-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px;
+  padding: 0 8px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+
+.inkmark-search-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.inkmark-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+.inkmark-search-group {
+  margin-bottom: 10px;
+}
+
+.inkmark-search-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inkmark-search-count {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+.inkmark-search-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px 4px 18px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-search-hit:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-search-line-no {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.inkmark-search-snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-search-snippet mark {
+  background: var(--search-highlight);
+  color: var(--text-primary);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.inkmark-sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+}
+
+.inkmark-context-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.inkmark-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inkmark-context-menu button:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-context-menu button.is-danger {
+  color: var(--danger);
+}
+
+/* ---------------- Editor Host ---------------- */
+.inkmark-editor-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+}
+
+.inkmark-editor-scroll,
+.inkmark-source-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.inkmark-editor-scroll.is-typewriter-mode .inkmark-prose {
+  padding-top: 40vh;
+  padding-bottom: 48vh;
+}
+
+.inkmark-prose {
+  max-width: var(--editor-max-width, 860px);
+  margin: 0 auto;
+  padding: 36px 48px 180px;
+  font-size: var(--editor-font-size, 16px);
+  line-height: 1.75;
+}
+
+.inkmark-wysiwyg-wrap {
+  position: relative;
+}
+
+.inkmark-prose .ProseMirror {
+  outline: none;
+  min-height: 60vh;
+}
+
+/* Focus Mode dimming */
+.inkmark-editor-scroll.is-focus-mode .ProseMirror > * {
+  opacity: 0.26;
+  transition: opacity 0.2s ease;
+}
+
+.inkmark-editor-scroll.is-focus-mode .ProseMirror > .inkmark-active-block,
+.inkmark-editor-scroll.is-focus-mode .ProseMirror > *:hover {
+  opacity: 1;
+}
+
+/* Typography inside Milkdown WYSIWYG */
+.inkmark-prose h1,
+.inkmark-prose h2,
+.inkmark-prose h3,
+.inkmark-prose h4,
+.inkmark-prose h5,
+.inkmark-prose h6 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+}
+
+.inkmark-prose h1 {
+  font-size: 2em;
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inkmark-prose h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.22em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inkmark-prose h3 {
+  font-size: 1.25em;
+}
+
+.inkmark-prose p {
+  margin: 0.75em 0;
+}
+
+.inkmark-prose a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.inkmark-prose a:hover {
+  text-decoration: underline;
+}
+
+.inkmark-prose blockquote {
+  margin: 1em 0;
+  padding: 4px 16px;
+  border-left: 3.5px solid var(--quote-border);
+  color: var(--quote-text);
+}
+
+.inkmark-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 2em 0;
+}
+
+.inkmark-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.16em 0.4em;
+  border-radius: 5px;
+  background: var(--code-inline-bg);
+}
+
+.inkmark-prose pre {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+}
+
+.inkmark-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Milkdown CodeBlock Component Styling */
+.inkmark-prose .milkdown-code-block {
+  position: relative;
+  display: block;
+  margin: 1.2em 0;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--code-bg);
+  overflow: visible;
+}
+
+.inkmark-prose .milkdown-code-block .tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.inkmark-prose .milkdown-code-block .tools-button-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inkmark-prose .milkdown-code-block .tools .language-button,
+.inkmark-prose .milkdown-code-block .tools .copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.inkmark-prose .milkdown-code-block .tools .language-button .expand-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.inkmark-prose .milkdown-code-block .tools .language-button:hover,
+.inkmark-prose .milkdown-code-block .tools .copy-button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.inkmark-prose .milkdown-code-block .language-picker {
+  position: absolute;
+  z-index: 30;
+}
+
+.inkmark-prose .milkdown-code-block .list-wrapper {
+  width: 200px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+}
+
+.inkmark-prose .milkdown-code-block .search-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.inkmark-prose .milkdown-code-block .search-input {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--bg-primary);
+  outline: none;
+}
+
+.inkmark-prose .milkdown-code-block .clear-icon.hidden {
+  display: none;
+}
+
+.inkmark-prose .milkdown-code-block .language-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.inkmark-prose .milkdown-code-block .language-list-item {
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.inkmark-prose .milkdown-code-block .language-list-item:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-prose .milkdown-code-block .codemirror-host {
+  overflow-x: auto;
+}
+
+.inkmark-prose .milkdown-code-block .cm-editor {
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 10px 8px;
+}
+
+.inkmark-prose .milkdown-code-block .cm-editor.cm-focused {
+  outline: none;
+}
+
+/* Lists & GFM Task Checkboxes */
+.inkmark-prose ul,
+.inkmark-prose ol {
+  padding-left: 1.6em;
+  margin: 0.6em 0;
+}
+
+.inkmark-prose li {
+  margin: 0.25em 0;
+}
+
+.inkmark-prose li.inkmark-task-item {
+  list-style: none;
+  margin-left: -1.35em;
+  position: relative;
+  padding-left: 1.5em;
+}
+
+.inkmark-prose li.inkmark-task-item > p {
+  margin: 0.2em 0;
+}
+
+.inkmark-prose li.inkmark-task-item.is-checked > p {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.inkmark-task-checkbox {
+  position: absolute;
+  left: 0;
+  top: 0.34em;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Tables & Floating Table Toolbar */
+.inkmark-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.2em 0;
+  font-size: 0.94em;
+}
+
+.inkmark-prose th,
+.inkmark-prose td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+.inkmark-prose th {
+  background: var(--table-header-bg);
+  font-weight: 600;
+}
+
+.inkmark-prose tbody tr:nth-child(even) {
+  background: var(--table-stripe-bg);
+}
+
+.inkmark-table-toolbar {
+  position: absolute;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.inkmark-table-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-table-toolbar button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-table-toolbar button.is-danger:hover {
+  color: var(--danger);
+}
+
+.inkmark-table-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-color);
+  margin: 0 2px;
+}
+
+/* Images */
+.inkmark-prose img,
+.inkmark-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.8em 0;
+}
+
+/* Search Highlight in WYSIWYG */
+.inkmark-search-match {
+  background: var(--search-highlight);
+  border-radius: 2px;
+}
+
+.inkmark-search-match.is-current {
+  background: var(--search-highlight-current);
+}
+
+/* Source Editor */
+.inkmark-source-editor {
+  height: 100%;
+}
+
+/* ---------------- Find & Replace Floating Bar ---------------- */
+.inkmark-findbar {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.inkmark-findbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inkmark-find-input {
+  width: 200px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.inkmark-find-input:focus {
+  border-color: var(--accent);
+}
+
+.inkmark-find-count {
+  min-width: 44px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.inkmark-find-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  color: var(--text-muted);
+}
+
+.inkmark-case-toggle {
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-case-toggle:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-case-toggle.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------------- StatusBar ---------------- */
+.inkmark-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.inkmark-status-left,
+.inkmark-status-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inkmark-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.inkmark-status-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-status-btn.is-active {
+  background: var(--bg-active);
+  color: var(--accent);
+}
+
+.inkmark-status-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--border-color);
+  margin: 0 4px;
+}
+
+.inkmark-status-save {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.inkmark-status-popover-wrap,
+.inkmark-dropdown-wrap {
+  position: relative;
+}
+
+.inkmark-status-popover {
+  position: absolute;
+  bottom: 30px;
+  right: 0;
+  z-index: 40;
+  min-width: 175px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.inkmark-status-popover.is-stats {
+  min-width: 195px;
+  padding: 10px 12px;
+}
+
+.inkmark-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.inkmark-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.inkmark-popover-item:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-popover-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 4px 0;
+}
+
+.inkmark-dropdown-menu {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 50;
+  min-width: 170px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.inkmark-dropdown-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inkmark-dropdown-menu button:hover {
+  background: var(--bg-hover);
+}
+
+/* ---------------- Buttons & Modals ---------------- */
+.inkmark-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inkmark-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.inkmark-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.inkmark-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inkmark-btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.inkmark-btn-ghost:hover {
+  background: var(--bg-hover);
+}
+
+.inkmark-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.inkmark-modal {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  padding: 18px 20px;
+}
+
+.inkmark-modal.is-settings {
+  width: 540px;
+}
+
+.inkmark-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inkmark-modal-header h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.inkmark-conflict-warn {
+  color: #d97706;
+}
+
+.inkmark-modal-desc {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.inkmark-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.inkmark-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.inkmark-setting-group h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.inkmark-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inkmark-setting-row:last-child {
+  border-bottom: none;
+}
+
+.inkmark-setting-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inkmark-setting-row select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  font-size: 12.5px;
+}
+
+/* ---------------- Toast ---------------- */
+.inkmark-toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.inkmark-toast.is-error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------------- Print / Export PDF ---------------- */
+@media print {
+  html,
+  body,
+  #root,
+  .inkmark-app,
+  .inkmark-main,
+  .inkmark-editor-host,
+  .inkmark-editor-scroll {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+  }
+
+  .inkmark-topbar,
+  .inkmark-sidebar,
+  .inkmark-statusbar,
+  .inkmark-findbar,
+  .inkmark-table-toolbar,
+  .inkmark-toast,
+  .inkmark-prose .milkdown-code-block .tools {
+    display: none !important;
+  }
+
+  .inkmark-prose {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .inkmark-prose h1,
+  .inkmark-prose h2,
+  .inkmark-prose h3 {
+    break-after: avoid;
+  }
+
+  .inkmark-prose pre,
+  .inkmark-prose blockquote,
+  .inkmark-prose table,
+  .inkmark-prose img {
+    break-inside: avoid;
+  }
+}

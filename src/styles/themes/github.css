@@ -1,0 +1,31 @@
+:root,
+[data-theme="github"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f8fa;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(15, 23, 42, 0.055);
+  --bg-active: rgba(15, 118, 110, 0.1);
+  --text-primary: #1f2328;
+  --text-secondary: #57606a;
+  --text-muted: #8c959f;
+  --accent: #0969da;
+  --accent-soft: rgba(9, 105, 218, 0.12);
+  --danger: #cf222e;
+  --border-color: #d0d7de;
+  --border-subtle: #eaeef2;
+  --code-bg: #f6f8fa;
+  --code-inline-bg: rgba(175, 184, 193, 0.22);
+  --quote-border: #d0d7de;
+  --quote-text: #57606a;
+  --table-header-bg: #f6f8fa;
+  --table-stripe-bg: #fafbfc;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.14);
+  --search-highlight: rgba(255, 212, 59, 0.45);
+  --search-highlight-current: rgba(255, 146, 43, 0.65);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+    "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}

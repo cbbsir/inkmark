@@ -1,0 +1,30 @@
+[data-theme="night"] {
+  --bg-primary: #1a1d24;
+  --bg-secondary: #14171d;
+  --bg-elevated: #222630;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(94, 179, 255, 0.16);
+  --text-primary: #dce3ec;
+  --text-secondary: #9aa5b5;
+  --text-muted: #6c7789;
+  --accent: #6cb6ff;
+  --accent-soft: rgba(108, 182, 255, 0.16);
+  --danger: #f47067;
+  --border-color: #2f3542;
+  --border-subtle: #252a35;
+  --code-bg: #13161c;
+  --code-inline-bg: rgba(110, 118, 129, 0.3);
+  --quote-border: #3d4657;
+  --quote-text: #9aa5b5;
+  --table-header-bg: #20242e;
+  --table-stripe-bg: #1d2028;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --search-highlight: rgba(250, 204, 21, 0.3);
+  --search-highlight-current: rgba(251, 146, 60, 0.65);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Hiragino Sans GB", "Segoe UI", sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+    "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}

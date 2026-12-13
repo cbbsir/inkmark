@@ -1,0 +1,28 @@
+[data-theme="newsprint"] {
+  --bg-primary: #f3f2ee;
+  --bg-secondary: #eae8e1;
+  --bg-elevated: #f8f7f3;
+  --bg-hover: rgba(45, 41, 34, 0.06);
+  --bg-active: rgba(140, 86, 40, 0.12);
+  --text-primary: #2b2723;
+  --text-secondary: #625b52;
+  --text-muted: #8f877c;
+  --accent: #8c5628;
+  --accent-soft: rgba(140, 86, 40, 0.14);
+  --danger: #b5382a;
+  --border-color: #d6d2c7;
+  --border-subtle: #e3dfd5;
+  --code-bg: #ebe9e2;
+  --code-inline-bg: rgba(120, 110, 95, 0.16);
+  --quote-border: #bfb8aa;
+  --quote-text: #5d564d;
+  --table-header-bg: #e8e5dc;
+  --table-stripe-bg: #efede7;
+  --shadow-sm: 0 2px 8px rgba(45, 41, 34, 0.08);
+  --shadow-md: 0 10px 30px rgba(45, 41, 34, 0.15);
+  --search-highlight: rgba(234, 179, 8, 0.35);
+  --search-highlight-current: rgba(217, 119, 6, 0.55);
+  --font-sans: "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --font-heading: "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}
