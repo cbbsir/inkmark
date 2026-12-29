@@ -23,7 +23,7 @@ describe("diagram language & theme helpers", () => {
     expect(isDiagramLanguage(null)).toBe(false);
   });
 
-  it("maps InkMark themes to matching Mermaid themes", () => {
+  it("maps MdEditor themes to matching Mermaid themes", () => {
     expect(getMermaidTheme("night", true)).toBe("dark");
     expect(getMermaidTheme("custom", true)).toBe("dark");
     expect(getMermaidTheme("newsprint", false)).toBe("neutral");

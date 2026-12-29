@@ -14,7 +14,7 @@ export interface ExportHtmlOptions {
  * Generates a self-contained HTML5 document with active theme CSS inlined.
  */
 export function buildStandaloneHtml(options: ExportHtmlOptions): string {
-  const safeTitle = escapeHtml(options.title || "InkMark Document");
+  const safeTitle = escapeHtml(options.title || "MdEditor Document");
   return `<!doctype html>
 <html lang="zh-CN">
 <head>

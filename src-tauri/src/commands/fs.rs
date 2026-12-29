@@ -377,7 +377,7 @@ mod tests {
     fn test_atomic_write_and_utf8_roundtrip() {
         let dir = tempdir().unwrap();
         let file_path = dir.path().join("notes.md");
-        let content = "# 你好 InkMark\n\n- [x] 任务项\n- Emoji ✨\n";
+        let content = "# 你好 MdEditor\n\n- [x] 任务项\n- Emoji ✨\n";
 
         atomic_write_bytes(&file_path, content.as_bytes()).unwrap();
         let read_back = fs::read_to_string(&file_path).unwrap();

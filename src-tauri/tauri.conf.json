@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "InkMark",
+  "productName": "MdEditor",
   "version": "0.2.0",
-  "identifier": "com.inkmark.editor",
+  "identifier": "com.mdeditor.editor",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "InkMark",
+        "title": "MdEditor",
         "width": 1280,
         "height": 820,
         "minWidth": 760,

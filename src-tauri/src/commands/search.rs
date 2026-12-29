@@ -121,7 +121,7 @@ mod tests {
         let dir = tempdir().unwrap();
         fs::write(
             dir.path().join("doc1.md"),
-            "# Title\nHello Typora\nInkMark rocks\n",
+            "# Title\nHello Typora\nMdEditor rocks\n",
         )
         .unwrap();
         fs::create_dir(dir.path().join(".git")).unwrap();

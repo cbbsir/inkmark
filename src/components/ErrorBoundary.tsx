@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error("[InkMark ErrorBoundary]", error, info.componentStack);
+    console.error("[MdEditor ErrorBoundary]", error, info.componentStack);
   }
 
   private handleReload = () => {

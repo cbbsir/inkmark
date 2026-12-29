@@ -72,7 +72,7 @@ fn themes_dir_path(app: &AppHandle) -> Result<PathBuf, String> {
     if !readme.exists() {
         let _ = fs::write(
             &readme,
-            "Place custom .css theme files in this folder to use them in InkMark.\n\
+            "Place custom .css theme files in this folder to use them in MdEditor.\n\
              Override CSS variables on :root or target .inkmark-editor elements.\n\
              Example:\n\
              :root {\n\

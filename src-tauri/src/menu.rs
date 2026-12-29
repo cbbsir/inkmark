@@ -13,8 +13,8 @@ pub fn setup_native_menu(app: &App) -> tauri::Result<()> {
         .accelerator("CmdOrCtrl+,")
         .build(app)?;
 
-    let app_submenu = SubmenuBuilder::new(app, "InkMark")
-        .about(None)
+    let app_submenu = SubmenuBuilder::new(app, "MdEditor")
+        .item(&PredefinedMenuItem::about(app, Some("关于 MdEditor"), None)?)
         .separator()
         .item(&prefs)
         .separator()

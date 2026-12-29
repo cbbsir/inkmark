@@ -1,12 +1,12 @@
 [package]
-name = "inkmark"
+name = "mdeditor"
 version = "0.2.0"
 description = "A local-first Typora-like Markdown desktop editor"
-authors = ["InkMark"]
+authors = ["MdEditor"]
 edition = "2021"
 
 [lib]
-name = "inkmark_lib"
+name = "mdeditor_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

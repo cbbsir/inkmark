@@ -229,7 +229,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         });
       }
     } catch (err) {
-      console.error("Failed initializing InkMark settings:", err);
+      console.error("Failed initializing MdEditor settings:", err);
     }
   },
 
@@ -250,7 +250,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       tabs: [...s.tabs, tab],
       activeTabId: id,
     }));
-    void setWindowTitle(`${title} — InkMark`);
+    void setWindowTitle(`${title} — MdEditor`);
   },
 
   openFileByPath: async (filePath, jumpLine) => {
@@ -260,7 +260,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeTabId: existing.id,
         pendingJumpLine: jumpLine ?? null,
       });
-      void setWindowTitle(`${existing.title} — InkMark`);
+      void setWindowTitle(`${existing.title} — MdEditor`);
       return;
     }
 
@@ -295,7 +295,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
 
       void watchFile(filePath);
-      void setWindowTitle(`${title} — InkMark`);
+      void setWindowTitle(`${title} — MdEditor`);
       const nextRecent = pushRecent(get().settings.recentFiles, filePath);
       void get().updateSettings({ recentFiles: nextRecent });
     } catch (err) {
@@ -314,7 +314,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const tab = get().tabs.find((t) => t.id === id);
     if (!tab) return;
     set({ activeTabId: id, activeHeadingIndex: 0 });
-    void setWindowTitle(`${tab.title}${tab.dirty ? " •" : ""} — InkMark`);
+    void setWindowTitle(`${tab.title}${tab.dirty ? " •" : ""} — MdEditor`);
   },
 
   closeTab: (id, force = false) => {
@@ -350,7 +350,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         revision: 1,
       };
       set({ tabs: [fresh], activeTabId: fresh.id });
-      void setWindowTitle("未命名.md — InkMark");
+      void setWindowTitle("未命名.md — MdEditor");
       return;
     }
 
@@ -363,7 +363,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const nextTab = remaining.find((t) => t.id === nextActive);
     set({ tabs: remaining, activeTabId: nextActive });
     if (nextTab) {
-      void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — InkMark`);
+      void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — MdEditor`);
     }
   },
 
@@ -377,7 +377,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     const executeClose = () => {
       set({ tabs: [keepTab], activeTabId: keepTab.id });
-      void setWindowTitle(`${keepTab.title}${keepTab.dirty ? " •" : ""} — InkMark`);
+      void setWindowTitle(`${keepTab.title}${keepTab.dirty ? " •" : ""} — MdEditor`);
     };
 
     const dirtyTabs = toClose.filter((t) => t.dirty);
@@ -412,7 +412,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const nextTab = kept.find((t) => t.id === nextActive);
       set({ tabs: kept, activeTabId: nextActive });
       if (nextTab) {
-        void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — InkMark`);
+        void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — MdEditor`);
       }
     };
 
@@ -471,7 +471,7 @@ export const useAppStore = create<AppState>((set, get) => ({
             : t
         ),
       }));
-      void setWindowTitle(`${tab.title} — InkMark`);
+      void setWindowTitle(`${tab.title} — MdEditor`);
       return true;
     } catch (err) {
       set({ saveStatus: "error" });
@@ -509,7 +509,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         ),
       }));
       void watchFile(chosen);
-      void setWindowTitle(`${title} — InkMark`);
+      void setWindowTitle(`${title} — MdEditor`);
       const nextRecent = pushRecent(get().settings.recentFiles, chosen);
       void get().updateSettings({ recentFiles: nextRecent });
       if (get().workspacePath) {

@@ -24,7 +24,7 @@ export const ConflictDialog: React.FC = () => {
         <p className="inkmark-modal-desc">
           {isRemoved
             ? `文件「${activeTab.title}」已在磁盘上被外部程序删除或移动，但你当前仍有本地内容。`
-            : `文件「${activeTab.title}」在磁盘上已被外部程序修改，同时你在 InkMark 中存在未保存的更改。`}
+            : `文件「${activeTab.title}」在磁盘上已被外部程序修改，同时你在 MdEditor 中存在未保存的更改。`}
         </p>
         <div className="inkmark-modal-actions">
           {!isRemoved && (

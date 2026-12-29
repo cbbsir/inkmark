@@ -2,10 +2,12 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_PATH="$ROOT_DIR/src-tauri/target/release/bundle/macos/InkMark.app"
+APP_NAME="MdEditor"
+APP_PATH="$ROOT_DIR/src-tauri/target/release/bundle/macos/${APP_NAME}.app"
 OUT_DIR="$ROOT_DIR/release"
 VERSION="0.2.0"
 ARCH="$(uname -m)"
+PKG_ID="com.mdeditor.editor.pkg"
 
 if [ ! -d "$APP_PATH" ]; then
   echo "Error: $APP_PATH not found. Run 'npm run tauri build -- --bundles app' first."
@@ -22,10 +24,10 @@ trap 'rm -rf "$TMP_PKG_DIR"' EXIT
 
 PAYLOAD_DIR="$TMP_PKG_DIR/payload"
 mkdir -p "$PAYLOAD_DIR"
-cp -R "$APP_PATH" "$PAYLOAD_DIR/InkMark.app"
+cp -R "$APP_PATH" "$PAYLOAD_DIR/${APP_NAME}.app"
 
 COMPONENT_PLIST="$TMP_PKG_DIR/component.plist"
-cat > "$COMPONENT_PLIST" <<'EOF'
+cat > "$COMPONENT_PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -40,39 +42,39 @@ cat > "$COMPONENT_PLIST" <<'EOF'
     <key>BundleOverwriteAction</key>
     <string>upgrade</string>
     <key>RootRelativeBundlePath</key>
-    <string>InkMark.app</string>
+    <string>${APP_NAME}.app</string>
   </dict>
 </array>
 </plist>
 EOF
 
-COMPONENT_PKG="$TMP_PKG_DIR/InkMark-component.pkg"
-FINAL_PKG="$OUT_DIR/InkMark_${VERSION}_${ARCH}.pkg"
+COMPONENT_PKG="$TMP_PKG_DIR/${APP_NAME}-component.pkg"
+FINAL_PKG="$OUT_DIR/${APP_NAME}_${VERSION}_${ARCH}.pkg"
 
 pkgbuild \
   --root "$PAYLOAD_DIR" \
   --component-plist "$COMPONENT_PLIST" \
   --install-location "/Applications" \
-  --identifier "com.inkmark.editor" \
+  --identifier "$PKG_ID" \
   --version "$VERSION" \
   "$COMPONENT_PKG"
 
 cat > "$TMP_PKG_DIR/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>InkMark ${VERSION}</title>
+  <title>${APP_NAME} ${VERSION}</title>
   <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
   <domains enable_localSystem="true" enable_currentUserHome="false"/>
   <choices-outline>
     <line choice="default">
-      <line choice="com.inkmark.editor"/>
+      <line choice="${PKG_ID}"/>
     </line>
   </choices-outline>
   <choice id="default"/>
-  <choice id="com.inkmark.editor" visible="false">
-    <pkg-ref id="com.inkmark.editor"/>
+  <choice id="${PKG_ID}" visible="false">
+    <pkg-ref id="${PKG_ID}"/>
   </choice>
-  <pkg-ref id="com.inkmark.editor" version="${VERSION}" onConclusion="none">InkMark-component.pkg</pkg-ref>
+  <pkg-ref id="${PKG_ID}" version="${VERSION}" onConclusion="none">${APP_NAME}-component.pkg</pkg-ref>
 </installer-gui-script>
 EOF
 

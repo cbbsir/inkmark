@@ -1,5 +1,5 @@
 {
-  "name": "inkmark",
+  "name": "mdeditor",
   "private": true,
   "version": "0.2.0",
   "description": "A local-first Typora-like Markdown desktop editor",

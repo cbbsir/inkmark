@@ -1,4 +1,4 @@
-# InkMark
+# MdEditor
 
 > 纯粹、轻量、本地离线优先的类 Typora 桌面 Markdown 写作工具。  
 > 基于 **Tauri v2 (Rust) + React + TypeScript + Milkdown v7 (ProseMirror + Remark) + CodeMirror 6 + Mermaid** 构建，原生 macOS 体验，轻巧启动。
@@ -13,21 +13,21 @@
 
 | 安装包类型 | 适用方式 | 体积 | 一键下载 |
 | :--- | :--- | :---: | :--- |
-| **macOS 一键安装包（推荐）** | 双击运行系统安装向导，自动安装到 `/Applications/InkMark.app` 并注册 `.md` 文件关联 | 4.8 MB | [下载 InkMark_0.2.0_arm64.pkg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/InkMark_0.2.0_arm64.pkg) |
-| **macOS 磁盘镜像包** | 双击挂载后，将 `InkMark.app` 拖入 `Applications` 文件夹 | 5.2 MB | [下载 InkMark_0.2.0_arm64.dmg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/InkMark_0.2.0_arm64.dmg) |
+| **macOS 一键安装包（推荐）** | 双击运行系统安装向导，自动安装到 `/Applications/MdEditor.app` 并注册 `.md` 文件关联 | 4.8 MB | [下载 MdEditor_0.2.0_arm64.pkg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/MdEditor_0.2.0_arm64.pkg) |
+| **macOS 磁盘镜像包** | 双击挂载后，将 `MdEditor.app` 拖入 `Applications` 文件夹 | 5.2 MB | [下载 MdEditor_0.2.0_arm64.dmg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/MdEditor_0.2.0_arm64.dmg) |
 
 > 查看所有历史发布与变更说明：[GitHub Releases](https://github.com/cbbsir/inkmark/releases/tag/v0.2.0)
 
 ### 安装步骤
 
 1. **方式一（推荐 `.pkg` 一键安装）**：
-   - 下载 `InkMark_0.2.0_arm64.pkg` 并双击打开，按提示点击「继续 → 安装」即可自动安装至「应用程序（`/Applications`）」。
+   - 下载 `MdEditor_0.2.0_arm64.pkg` 并双击打开，按提示点击「继续 → 安装」即可自动安装至「应用程序（`/Applications`）」。
 2. **方式二（`.dmg` 拖拽安装）**：
-   - 下载 `InkMark_0.2.0_arm64.dmg` 并双击挂载，将 `InkMark.app` 拖入右侧 `Applications` 图标即可。
+   - 下载 `MdEditor_0.2.0_arm64.dmg` 并双击挂载，将 `MdEditor.app` 拖入右侧 `Applications` 图标即可。
 3. **首次打开安全提示说明**：
    - 当前版本使用本地 Ad-hoc 签名（未经过 Apple 公证）。若 macOS 提示“无法验证开发者”，请打开 **系统设置 → 隐私与安全性** 点击「仍要打开」，或在终端执行：
      ```bash
-     xattr -dr com.apple.quarantine /Applications/InkMark.app
+     xattr -dr com.apple.quarantine /Applications/MdEditor.app
      ```
 
 ---
@@ -98,7 +98,7 @@
 ## 使用方式与快捷键速查
 
 ### 基本使用流程
-1. **打开单文件或工作区**：点击顶部栏文件夹图标（或菜单 **文件 → 打开文件夹 `Cmd + Shift + O`**），也可直接将本地 `.md` 文件拖入 InkMark 窗口或从 Finder 双击打开。
+1. **打开单文件或工作区**：点击顶部栏文件夹图标（或菜单 **文件 → 打开文件夹 `Cmd + Shift + O`**），也可直接将本地 `.md` 文件拖入 MdEditor 窗口或从 Finder 双击打开。
 2. **高效写作与图表**：正文输入 `/` 唤出斜杠命令菜单快速插入结构块或 Mermaid / PlantUML 图表；选中文本使用浮动工具栏即时排版；按 `Cmd + P` 在工作区文件间快速跳转。
 3. **自定义样式与 PlantUML 引擎**：按 `Cmd + ,` 或点击右下角齿轮图标打开偏好设置，调整字号、阅读栏最大宽度、自动保存、图片归档目录、主题以及 PlantUML 本地 CLI / JAR 或服务器地址。
 4. **添加自定义 CSS 主题**：在偏好设置中点击「主题目录」，将你的 `.css` 文件放入打开的文件夹，点击刷新图标即可在主题列表中切换。

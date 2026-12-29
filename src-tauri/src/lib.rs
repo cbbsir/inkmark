@@ -102,7 +102,7 @@ pub fn run() {
             commands::diagram::render_plantuml,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building InkMark application");
+        .expect("error while building MdEditor application");
 
     app.run(|app_handle, event| {
         #[cfg(target_os = "macos")]

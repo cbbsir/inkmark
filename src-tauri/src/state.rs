@@ -39,7 +39,7 @@ impl AllowedRoots {
 #[derive(Default)]
 pub struct InitialFiles(pub Mutex<Vec<String>>);
 
-/// Tracks recent writes initiated by InkMark itself to suppress watcher echoes.
+/// Tracks recent writes initiated by MdEditor itself to suppress watcher echoes.
 #[derive(Clone, Default)]
 pub struct SelfWriteTracker {
     entries: Arc<Mutex<HashMap<PathBuf, Instant>>>,

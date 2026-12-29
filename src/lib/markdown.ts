@@ -180,7 +180,7 @@ export function escapeHtml(str: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export const WELCOME_MARKDOWN = `# 欢迎使用 InkMark
+export const WELCOME_MARKDOWN = `# 欢迎使用 MdEditor
 
 > 简洁、轻量、本地离线优先的类 Typora Markdown 写作工具。
 
@@ -208,7 +208,7 @@ export const WELCOME_MARKDOWN = `# 欢迎使用 InkMark
 
 \`\`\`typescript
 function greet(name: string): string {
-  return \`Hello, \${name}! Welcome to InkMark.\`;
+  return \`Hello, \${name}! Welcome to MdEditor.\`;
 }
 
 console.log(greet("Typora Lover"));
@@ -218,7 +218,7 @@ console.log(greet("Typora Lover"));
 
 \`\`\`mermaid
 flowchart LR
-  A[Markdown 源码] --> B[InkMark 实时解析]
+  A[Markdown 源码] --> B[MdEditor 实时解析]
   B --> C{图表引擎}
   C -->|离线内置| D[Mermaid SVG]
   C -->|本地或服务| E[PlantUML SVG]
