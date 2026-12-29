@@ -11,6 +11,7 @@ import type {
   SearchMatch,
 } from "../types";
 import { DEFAULT_SETTINGS, WELCOME_MARKDOWN } from "../types_fallback";
+import { escapeHtml } from "./markdown";
 
 export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -272,4 +273,59 @@ export async function listenEvent<T>(
     return () => {};
   }
   return listen<T>(eventName, (event) => handler(event.payload));
+}
+
+function buildBrowserPlantUmlPlaceholderSvg(
+  source: string,
+  mode: "local" | "server",
+  serverUrl: string
+): string {
+  const previewLines = source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 4)
+    .map((line) => (line.length > 56 ? `${line.slice(0, 53)}...` : line));
+
+  const modeLabel =
+    mode === "server"
+      ? `服务器模式${serverUrl ? ` (${serverUrl})` : "（未配置地址）"}`
+      : "本地模式（桌面端自动调用 plantuml）";
+
+  const height = 104 + previewLines.length * 20;
+  const codeLinesSvg = previewLines
+    .map(
+      (line, idx) =>
+        `<text x="24" y="${90 + idx * 20}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="currentColor" opacity="0.82">${escapeHtml(line)}</text>`
+    )
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 ${height}" width="560" height="${height}" role="img" aria-label="PlantUML 预览占位图">
+  <rect x="2" y="2" width="556" height="${height - 4}" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="20" y="18" width="84" height="22" rx="11" fill="currentColor" fill-opacity="0.1"/>
+  <text x="62" y="33" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="currentColor">PlantUML</text>
+  <text x="116" y="33" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="currentColor" opacity="0.72">浏览器预览占位图 · ${escapeHtml(modeLabel)}</text>
+  <line x1="20" y1="54" x2="540" y2="54" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+  ${codeLinesSvg}
+</svg>`;
+}
+
+export async function renderPlantUml(
+  source: string,
+  mode: "local" | "server",
+  customPath: string,
+  serverUrl: string
+): Promise<string> {
+  if (!isTauriRuntime()) {
+    if (!source.trim()) {
+      throw new Error("PlantUML 图表代码为空");
+    }
+    return buildBrowserPlantUmlPlaceholderSvg(source, mode, serverUrl);
+  }
+  return invoke<string>("render_plantuml", {
+    source,
+    mode,
+    customPath,
+    serverUrl,
+  });
 }

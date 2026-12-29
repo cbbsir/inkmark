@@ -7,6 +7,10 @@ use tauri::{AppHandle, Manager, State};
 use crate::commands::fs::atomic_write_bytes;
 use crate::state::InitialFiles;
 
+fn default_plantuml_mode() -> String {
+    "local".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -20,6 +24,12 @@ pub struct AppSettings {
     pub typewriter_mode: bool,
     pub recent_files: Vec<String>,
     pub recent_folders: Vec<String>,
+    #[serde(default = "default_plantuml_mode")]
+    pub plantuml_mode: String,
+    #[serde(default)]
+    pub plantuml_path: String,
+    #[serde(default)]
+    pub plantuml_server_url: String,
 }
 
 impl Default for AppSettings {
@@ -35,6 +45,9 @@ impl Default for AppSettings {
             typewriter_mode: false,
             recent_files: Vec::new(),
             recent_folders: Vec::new(),
+            plantuml_mode: default_plantuml_mode(),
+            plantuml_path: String::new(),
+            plantuml_server_url: String::new(),
         }
     }
 }
@@ -134,5 +147,32 @@ pub fn get_initial_files(initial_files: State<'_, InitialFiles>) -> Vec<String> 
         std::mem::take(&mut *guard)
     } else {
         Vec::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn legacy_settings_json_deserializes_with_plantuml_defaults() {
+        let legacy_json = r#"{
+            "theme": "night",
+            "autoSave": true,
+            "autoSaveDelayMs": 1500,
+            "imageAssetStrategy": "assets",
+            "fontSize": 16,
+            "maxWidth": 860,
+            "focusMode": false,
+            "typewriterMode": false,
+            "recentFiles": [],
+            "recentFolders": []
+        }"#;
+
+        let parsed: AppSettings = serde_json::from_str(legacy_json).expect("legacy JSON should parse");
+        assert_eq!(parsed.theme, "night");
+        assert_eq!(parsed.plantuml_mode, "local");
+        assert_eq!(parsed.plantuml_path, "");
+        assert_eq!(parsed.plantuml_server_url, "");
     }
 }

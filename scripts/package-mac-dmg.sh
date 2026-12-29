@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_PATH="$ROOT_DIR/src-tauri/target/release/bundle/macos/InkMark.app"
 OUT_DIR="$ROOT_DIR/release"
-VERSION="0.1.0"
+VERSION="0.2.0"
 ARCH="$(uname -m)"
 
 if [ ! -d "$APP_PATH" ]; then

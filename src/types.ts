@@ -36,6 +36,9 @@ export interface AppSettings {
   typewriterMode: boolean;
   recentFiles: string[];
   recentFolders: string[];
+  plantumlMode: "local" | "server";
+  plantumlPath: string;
+  plantumlServerUrl: string;
 }
 
 export interface OutlineItem {
@@ -87,4 +90,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   typewriterMode: false,
   recentFiles: [],
   recentFolders: [],
+  plantumlMode: "local",
+  plantumlPath: "",
+  plantumlServerUrl: "",
 };

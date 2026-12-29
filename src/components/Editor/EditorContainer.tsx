@@ -4,6 +4,14 @@ import { MilkdownEditor, type FormatAction, type MilkdownEditorHandle } from "./
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindReplaceBar } from "../FindReplaceBar";
 import { saveImageAsset } from "../../lib/tauri";
+import { SelectionToolbar } from "./SelectionToolbar";
+import { SlashMenu, type SlashCommandExecution } from "./SlashMenu";
+import {
+  ImageLightbox,
+  IMAGE_LIGHTBOX_EVENT,
+  type ImageLightboxDetail,
+} from "./ImageLightbox";
+import "../../styles/editor-ux.css";
 
 export interface EditorContainerHandle {
   execFormat: (action: FormatAction) => void;
@@ -34,12 +42,26 @@ export const EditorContainer = React.forwardRef<EditorContainerHandle>((_, ref) 
   );
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const proseRef = useRef<HTMLDivElement | null>(null);
   const wysiwygRef = useRef<MilkdownEditorHandle | null>(null);
   const sourceRef = useRef<SourceEditorHandle | null>(null);
 
   const [matchCount, setMatchCount] = useState(0);
   const [currentMatchIdx, setCurrentMatchIdx] = useState(0);
+  const [lightboxImage, setLightboxImage] = useState<ImageLightboxDetail | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Listen for custom DOM event dispatched by image NodeView to open Lightbox
+  useEffect(() => {
+    const handleOpenLightbox = (ev: Event) => {
+      const customEv = ev as CustomEvent<ImageLightboxDetail>;
+      if (customEv.detail?.src) {
+        setLightboxImage(customEv.detail);
+      }
+    };
+    window.addEventListener(IMAGE_LIGHTBOX_EVENT, handleOpenLightbox);
+    return () => window.removeEventListener(IMAGE_LIGHTBOX_EVENT, handleOpenLightbox);
+  }, []);
 
   const isDarkTheme = settings.theme === "night";
 
@@ -149,6 +171,22 @@ export const EditorContainer = React.forwardRef<EditorContainerHandle>((_, ref) 
     closeFindBar();
   }, [closeFindBar]);
 
+  const handleSelectionFormat = useCallback((action: FormatAction) => {
+    wysiwygRef.current?.execFormat(action);
+  }, []);
+
+  const handleSlashExecute = useCallback((exec: SlashCommandExecution) => {
+    const editor = wysiwygRef.current;
+    if (!editor) return;
+    editor.removeTrailingSlash();
+    if (exec.kind === "format") {
+      editor.execFormat(exec.action);
+    } else if (exec.kind === "codeBlock") {
+      editor.insertCodeBlock(exec.language, exec.code);
+    }
+    editor.focus();
+  }, []);
+
   useImperativeHandle(ref, () => ({
     execFormat: (action: FormatAction) => {
       if (editorMode === "wysiwyg") {
@@ -222,6 +260,7 @@ export const EditorContainer = React.forwardRef<EditorContainerHandle>((_, ref) 
           } ${settings.typewriterMode ? "is-typewriter-mode" : ""}`}
         >
           <div
+            ref={proseRef}
             className="inkmark-prose"
             style={
               {
@@ -266,6 +305,25 @@ export const EditorContainer = React.forwardRef<EditorContainerHandle>((_, ref) 
           />
         </div>
       )}
+
+      <SelectionToolbar
+        enabled={editorMode === "wysiwyg"}
+        proseContainerRef={proseRef}
+        scrollContainerRef={scrollRef}
+        onFormat={handleSelectionFormat}
+      />
+
+      <SlashMenu
+        enabled={editorMode === "wysiwyg"}
+        proseContainerRef={proseRef}
+        scrollContainerRef={scrollRef}
+        onExecuteCommand={handleSlashExecute}
+      />
+
+      <ImageLightbox
+        image={lightboxImage}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 });

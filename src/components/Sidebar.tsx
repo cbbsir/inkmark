@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import { useAppStore } from "../store/useAppStore";
 import { extractOutline, getDirNameFromPath, getFileNameFromPath } from "../lib/markdown";
@@ -21,6 +22,35 @@ interface ContextMenuState {
   x: number;
   y: number;
   node: FileTreeNode;
+}
+
+type InlineEditState =
+  | { mode: "create-file"; parentDir: string }
+  | { mode: "create-folder"; parentDir: string }
+  | { mode: "rename"; node: FileTreeNode };
+
+function filterFileTree(nodes: FileTreeNode[], query: string): FileTreeNode[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return nodes;
+
+  const result: FileTreeNode[] = [];
+  for (const node of nodes) {
+    if (node.isDir) {
+      const matchedChildren = node.children ? filterFileTree(node.children, q) : [];
+      if (node.name.toLowerCase().includes(q) || matchedChildren.length > 0) {
+        result.push({
+          ...node,
+          children: matchedChildren,
+        });
+      }
+    } else if (
+      node.name.toLowerCase().includes(q) ||
+      node.path.toLowerCase().includes(q)
+    ) {
+      result.push(node);
+    }
+  }
+  return result;
 }
 
 export const Sidebar: React.FC = () => {
@@ -41,6 +71,7 @@ export const Sidebar: React.FC = () => {
   const createWorkspaceFolder = useAppStore((s) => s.createWorkspaceFolder);
   const renameWorkspaceItem = useAppStore((s) => s.renameWorkspaceItem);
   const deleteWorkspaceItem = useAppStore((s) => s.deleteWorkspaceItem);
+  const openConfirmDialog = useAppStore((s) => s.openConfirmDialog);
 
   const tabs = useAppStore((s) => s.tabs);
   const activeTabId = useAppStore((s) => s.activeTabId);
@@ -68,7 +99,69 @@ export const Sidebar: React.FC = () => {
 
   const [ctxMenu, setCtxMenu] = useState<ContextMenuState | null>(null);
   const [localSearch, setLocalSearch] = useState(searchQuery);
+  const [fileFilter, setFileFilter] = useState("");
+  const [inlineEdit, setInlineEdit] = useState<InlineEditState | null>(null);
+  const [inlineValue, setInlineValue] = useState("");
+
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inlineInputRef = useRef<HTMLInputElement | null>(null);
+  const inlineDoneRef = useRef(false);
+  const ctxMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Group search results by file path (must run before any early return)
+  const groupedResults = useMemo(() => {
+    const map = new Map<string, typeof searchResults>();
+    for (const item of searchResults) {
+      const list = map.get(item.path) ?? [];
+      list.push(item);
+      map.set(item.path, list);
+    }
+    return Array.from(map.entries());
+  }, [searchResults]);
+
+  const filteredTree = useMemo(
+    () => filterFileTree(fileTree, fileFilter),
+    [fileTree, fileFilter]
+  );
+
+  useEffect(() => {
+    if (!inlineEdit) return;
+    inlineDoneRef.current = false;
+    const raf = requestAnimationFrame(() => {
+      const input = inlineInputRef.current;
+      if (!input) return;
+      input.focus();
+      if (inlineEdit.mode === "rename" && !inlineEdit.node.isDir) {
+        const dotIdx = input.value.lastIndexOf(".");
+        if (dotIdx > 0) {
+          input.setSelectionRange(0, dotIdx);
+          return;
+        }
+      }
+      input.select();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [inlineEdit]);
+
+  useEffect(() => {
+    if (!ctxMenu) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (ctxMenuRef.current && !ctxMenuRef.current.contains(e.target as Node)) {
+        setCtxMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCtxMenu(null);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [ctxMenu]);
 
   if (!sidebarOpen) return null;
 
@@ -87,44 +180,138 @@ export const Sidebar: React.FC = () => {
     window.addEventListener("mouseup", onUp);
   };
 
-  const handleCreateFile = async (dir: string) => {
-    const name = window.prompt("输入新 Markdown 文件名（如 notes.md）：", "新笔记.md");
-    if (name && name.trim()) {
-      await createWorkspaceFile(dir, name.trim());
+  const ensureDirExpanded = (dir: string) => {
+    if (workspacePath && dir !== workspacePath && !expandedDirs[dir]) {
+      toggleDirExpanded(dir);
     }
   };
 
-  const handleCreateFolder = async (dir: string) => {
-    const name = window.prompt("输入新文件夹名称：", "新文件夹");
-    if (name && name.trim()) {
-      await createWorkspaceFolder(dir, name.trim());
+  const startCreateFile = (dir: string) => {
+    ensureDirExpanded(dir);
+    setFileFilter("");
+    setInlineValue("");
+    setInlineEdit({ mode: "create-file", parentDir: dir });
+  };
+
+  const startCreateFolder = (dir: string) => {
+    ensureDirExpanded(dir);
+    setFileFilter("");
+    setInlineValue("");
+    setInlineEdit({ mode: "create-folder", parentDir: dir });
+  };
+
+  const startRename = (node: FileTreeNode) => {
+    setInlineValue(node.name);
+    setInlineEdit({ mode: "rename", node });
+  };
+
+  const cancelInlineEdit = () => {
+    if (inlineDoneRef.current) return;
+    inlineDoneRef.current = true;
+    setInlineEdit(null);
+    setInlineValue("");
+  };
+
+  const commitInlineEdit = async () => {
+    if (!inlineEdit || inlineDoneRef.current) return;
+    inlineDoneRef.current = true;
+    const currentEdit = inlineEdit;
+    const trimmed = inlineValue.trim();
+    setInlineEdit(null);
+    setInlineValue("");
+
+    if (!trimmed) return;
+
+    if (currentEdit.mode === "create-file") {
+      await createWorkspaceFile(currentEdit.parentDir, trimmed);
+    } else if (currentEdit.mode === "create-folder") {
+      await createWorkspaceFolder(currentEdit.parentDir, trimmed);
+    } else if (currentEdit.mode === "rename") {
+      if (trimmed === currentEdit.node.name) return;
+      const parent = getDirNameFromPath(currentEdit.node.path);
+      await renameWorkspaceItem(currentEdit.node.path, `${parent}/${trimmed}`);
     }
   };
 
-  const handleRename = async (node: FileTreeNode) => {
-    const nextName = window.prompt("重命名为：", node.name);
-    if (!nextName || !nextName.trim() || nextName.trim() === node.name) return;
-    const parent = getDirNameFromPath(node.path);
-    await renameWorkspaceItem(node.path, `${parent}/${nextName.trim()}`);
+  const handleDelete = (node: FileTreeNode) => {
+    openConfirmDialog({
+      title: node.isDir ? "删除文件夹" : "删除文件",
+      message: `确定要永久删除「${node.name}」吗？此操作无法撤销。`,
+      confirmLabel: "永久删除",
+      cancelLabel: "取消",
+      danger: true,
+      onConfirm: async () => {
+        await deleteWorkspaceItem(node.path);
+      },
+    });
   };
 
-  const handleDelete = async (node: FileTreeNode) => {
-    const ok = window.confirm(`确定要永久删除「${node.name}」吗？`);
-    if (ok) {
-      await deleteWorkspaceItem(node.path);
+  const renderInlineCreateRow = (depth: number) => {
+    if (
+      !inlineEdit ||
+      (inlineEdit.mode !== "create-file" && inlineEdit.mode !== "create-folder")
+    ) {
+      return null;
     }
+    const isFolder = inlineEdit.mode === "create-folder";
+    return (
+      <div
+        className="inkmark-tree-item inkmark-tree-inline-row"
+        style={{ paddingLeft: `${12 + depth * 14}px` }}
+      >
+        <span className="inkmark-tree-spacer" />
+        {isFolder ? (
+          <Folder size={14} className="inkmark-tree-icon" />
+        ) : (
+          <FileText size={14} className="inkmark-tree-icon" />
+        )}
+        <input
+          ref={inlineInputRef}
+          type="text"
+          className="inkmark-tree-inline-input"
+          placeholder={isFolder ? "输入文件夹名称..." : "输入文件名（如 notes.md）"}
+          aria-label={isFolder ? "新建文件夹名称" : "新建 Markdown 文件名"}
+          value={inlineValue}
+          onChange={(e) => setInlineValue(e.target.value)}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void commitInlineEdit();
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              cancelInlineEdit();
+            }
+          }}
+          onBlur={cancelInlineEdit}
+        />
+      </div>
+    );
   };
+
+  const isFiltering = fileFilter.trim().length > 0;
 
   const renderTree = (nodes: FileTreeNode[], depth = 0): React.ReactNode => {
     return nodes.map((node) => {
-      const isExpanded = !!expandedDirs[node.path];
+      const isExpanded = isFiltering || !!expandedDirs[node.path];
       const isActive = !node.isDir && activeTab?.path === node.path;
+      const isRenamingThis =
+        inlineEdit?.mode === "rename" && inlineEdit.node.path === node.path;
+      const isCreatingInsideThis =
+        node.isDir &&
+        inlineEdit &&
+        (inlineEdit.mode === "create-file" || inlineEdit.mode === "create-folder") &&
+        inlineEdit.parentDir === node.path;
+
       return (
         <div key={node.path}>
           <div
-            className={`inkmark-tree-item ${isActive ? "is-active" : ""}`}
+            className={`inkmark-tree-item ${isActive ? "is-active" : ""} ${
+              isRenamingThis ? "inkmark-tree-inline-row" : ""
+            }`}
             style={{ paddingLeft: `${12 + depth * 14}px` }}
             onClick={() => {
+              if (isRenamingThis) return;
               setCtxMenu(null);
               if (node.isDir) {
                 toggleDirExpanded(node.path);
@@ -152,10 +339,37 @@ export const Sidebar: React.FC = () => {
                 <FileText size={14} className="inkmark-tree-icon" />
               </>
             )}
-            <span className="inkmark-tree-label">{node.name}</span>
+
+            {isRenamingThis ? (
+              <input
+                ref={inlineInputRef}
+                type="text"
+                className="inkmark-tree-inline-input"
+                aria-label="重命名"
+                value={inlineValue}
+                onChange={(e) => setInlineValue(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void commitInlineEdit();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    cancelInlineEdit();
+                  }
+                }}
+                onBlur={cancelInlineEdit}
+              />
+            ) : (
+              <span className="inkmark-tree-label">{node.name}</span>
+            )}
           </div>
-          {node.isDir && isExpanded && node.children && node.children.length > 0 && (
-            <div>{renderTree(node.children, depth + 1)}</div>
+
+          {node.isDir && isExpanded && (
+            <div>
+              {isCreatingInsideThis && renderInlineCreateRow(depth + 1)}
+              {node.children && node.children.length > 0 && renderTree(node.children, depth + 1)}
+            </div>
           )}
         </div>
       );
@@ -170,16 +384,11 @@ export const Sidebar: React.FC = () => {
     }, 180);
   };
 
-  // Group search results by file path
-  const groupedResults = useMemo(() => {
-    const map = new Map<string, typeof searchResults>();
-    for (const item of searchResults) {
-      const list = map.get(item.path) ?? [];
-      list.push(item);
-      map.set(item.path, list);
-    }
-    return Array.from(map.entries());
-  }, [searchResults]);
+  const isCreatingAtRoot =
+    workspacePath !== null &&
+    inlineEdit !== null &&
+    (inlineEdit.mode === "create-file" || inlineEdit.mode === "create-folder") &&
+    inlineEdit.parentDir === workspacePath;
 
   return (
     <aside
@@ -230,14 +439,14 @@ export const Sidebar: React.FC = () => {
                   <button
                     type="button"
                     title="新建 Markdown 文件"
-                    onClick={() => void handleCreateFile(workspacePath)}
+                    onClick={() => startCreateFile(workspacePath)}
                   >
                     <FilePlus size={14} />
                   </button>
                   <button
                     type="button"
                     title="新建文件夹"
-                    onClick={() => void handleCreateFolder(workspacePath)}
+                    onClick={() => startCreateFolder(workspacePath)}
                   >
                     <FolderPlus size={14} />
                   </button>
@@ -250,11 +459,43 @@ export const Sidebar: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              <div className="inkmark-file-filter-wrap">
+                <Search size={12} className="inkmark-search-icon" />
+                <input
+                  type="text"
+                  className="inkmark-file-filter-input"
+                  placeholder="筛选文件..."
+                  aria-label="筛选工作区文件"
+                  value={fileFilter}
+                  onChange={(e) => setFileFilter(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && fileFilter) {
+                      e.preventDefault();
+                      setFileFilter("");
+                    }
+                  }}
+                />
+                {fileFilter && (
+                  <button
+                    type="button"
+                    className="inkmark-file-filter-clear"
+                    aria-label="清除筛选"
+                    onClick={() => setFileFilter("")}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+
               <div className="inkmark-tree-scroll">
-                {fileTree.length === 0 ? (
-                  <div className="inkmark-sidebar-empty">当前目录暂无 Markdown 文件</div>
+                {isCreatingAtRoot && renderInlineCreateRow(0)}
+                {filteredTree.length === 0 && !isCreatingAtRoot ? (
+                  <div className="inkmark-sidebar-empty">
+                    {isFiltering ? "无匹配文件" : "当前目录暂无 Markdown 文件"}
+                  </div>
                 ) : (
-                  renderTree(fileTree)
+                  renderTree(filteredTree)
                 )}
               </div>
             </>
@@ -387,7 +628,9 @@ export const Sidebar: React.FC = () => {
       {/* Right-click context menu for file tree */}
       {ctxMenu && (
         <div
+          ref={ctxMenuRef}
           className="inkmark-context-menu"
+          role="menu"
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -395,20 +638,22 @@ export const Sidebar: React.FC = () => {
             <>
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => {
                   const p = ctxMenu.node.path;
                   setCtxMenu(null);
-                  void handleCreateFile(p);
+                  startCreateFile(p);
                 }}
               >
                 <FilePlus size={13} /> 新建 Markdown
               </button>
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => {
                   const p = ctxMenu.node.path;
                   setCtxMenu(null);
-                  void handleCreateFolder(p);
+                  startCreateFolder(p);
                 }}
               >
                 <FolderPlus size={13} /> 新建子文件夹
@@ -417,21 +662,23 @@ export const Sidebar: React.FC = () => {
           )}
           <button
             type="button"
+            role="menuitem"
             onClick={() => {
               const n = ctxMenu.node;
               setCtxMenu(null);
-              void handleRename(n);
+              startRename(n);
             }}
           >
             <Pencil size={13} /> 重命名
           </button>
           <button
             type="button"
+            role="menuitem"
             className="is-danger"
             onClick={() => {
               const n = ctxMenu.node;
               setCtxMenu(null);
-              void handleDelete(n);
+              handleDelete(n);
             }}
           >
             <Trash2 size={13} /> 删除

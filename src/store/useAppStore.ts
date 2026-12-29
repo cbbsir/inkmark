@@ -46,6 +46,15 @@ export interface ToastMessage {
   kind: "info" | "success" | "error";
 }
 
+export interface ConfirmDialogState {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void | Promise<void>;
+}
+
 interface AppState {
   // Tabs
   tabs: DocumentTab[];
@@ -70,6 +79,8 @@ interface AppState {
   findBarOpen: boolean;
   findReplaceExpanded: boolean;
   settingsOpen: boolean;
+  quickOpenVisible: boolean;
+  confirmDialog: ConfirmDialogState | null;
   activeHeadingIndex: number;
   pendingJumpHeadingIndex: number | null;
   pendingJumpLine: number | null;
@@ -93,6 +104,8 @@ interface AppState {
   openFileDialog: () => Promise<void>;
   setActiveTab: (id: string) => void;
   closeTab: (id: string, force?: boolean) => void;
+  closeOtherTabs: (keepId: string) => void;
+  closeTabsToRight: (id: string) => void;
   updateTabContent: (id: string, content: string, markDirty?: boolean) => void;
   saveTab: (id?: string) => Promise<boolean>;
   saveTabAs: (id?: string) => Promise<boolean>;
@@ -126,6 +139,9 @@ interface AppState {
   openFindBar: (withReplace?: boolean) => void;
   closeFindBar: () => void;
   setSettingsOpen: (open: boolean) => void;
+  setQuickOpenVisible: (open: boolean) => void;
+  openConfirmDialog: (dialog: ConfirmDialogState) => void;
+  closeConfirmDialog: () => void;
   setActiveHeadingIndex: (idx: number) => void;
   requestJumpToHeading: (idx: number) => void;
   clearPendingJump: () => void;
@@ -174,6 +190,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   findBarOpen: false,
   findReplaceExpanded: false,
   settingsOpen: false,
+  quickOpenVisible: false,
+  confirmDialog: null,
   activeHeadingIndex: 0,
   pendingJumpHeadingIndex: null,
   pendingJumpLine: null,
@@ -305,10 +323,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!target) return;
 
     if (target.dirty && !force) {
-      const confirmed = window.confirm(
-        `「${target.title}」有未保存的更改，确定要放弃更改并关闭吗？`
-      );
-      if (!confirmed) return;
+      get().openConfirmDialog({
+        title: "关闭未保存的文档",
+        message: `「${target.title}」有未保存的更改，确定要放弃更改并关闭吗？`,
+        confirmLabel: "放弃并关闭",
+        cancelLabel: "取消",
+        danger: true,
+        onConfirm: () => {
+          get().closeTab(id, true);
+        },
+      });
+      return;
     }
 
     const remaining = state.tabs.filter((t) => t.id !== id);
@@ -340,6 +365,73 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (nextTab) {
       void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — InkMark`);
     }
+  },
+
+  closeOtherTabs: (keepId) => {
+    const state = get();
+    const keepTab = state.tabs.find((t) => t.id === keepId);
+    if (!keepTab) return;
+
+    const toClose = state.tabs.filter((t) => t.id !== keepId);
+    if (toClose.length === 0) return;
+
+    const executeClose = () => {
+      set({ tabs: [keepTab], activeTabId: keepTab.id });
+      void setWindowTitle(`${keepTab.title}${keepTab.dirty ? " •" : ""} — InkMark`);
+    };
+
+    const dirtyTabs = toClose.filter((t) => t.dirty);
+    if (dirtyTabs.length > 0) {
+      get().openConfirmDialog({
+        title: "关闭其他标签页",
+        message: `有 ${dirtyTabs.length} 个标签页包含未保存的更改（${dirtyTabs
+          .map((t) => `「${t.title}」`)
+          .join("、")}），确定要放弃更改并关闭吗？`,
+        confirmLabel: "放弃并关闭",
+        cancelLabel: "取消",
+        danger: true,
+        onConfirm: executeClose,
+      });
+      return;
+    }
+
+    executeClose();
+  },
+
+  closeTabsToRight: (id) => {
+    const state = get();
+    const idx = state.tabs.findIndex((t) => t.id === id);
+    if (idx < 0 || idx >= state.tabs.length - 1) return;
+
+    const kept = state.tabs.slice(0, idx + 1);
+    const toClose = state.tabs.slice(idx + 1);
+
+    const executeClose = () => {
+      const activeStillKept = kept.some((t) => t.id === state.activeTabId);
+      const nextActive = activeStillKept ? state.activeTabId : kept[kept.length - 1].id;
+      const nextTab = kept.find((t) => t.id === nextActive);
+      set({ tabs: kept, activeTabId: nextActive });
+      if (nextTab) {
+        void setWindowTitle(`${nextTab.title}${nextTab.dirty ? " •" : ""} — InkMark`);
+      }
+    };
+
+    const dirtyTabs = toClose.filter((t) => t.dirty);
+    if (dirtyTabs.length > 0) {
+      get().openConfirmDialog({
+        title: "关闭右侧标签页",
+        message: `右侧有 ${dirtyTabs.length} 个标签页包含未保存的更改（${dirtyTabs
+          .map((t) => `「${t.title}」`)
+          .join("、")}），确定要放弃更改并关闭吗？`,
+        confirmLabel: "放弃并关闭",
+        cancelLabel: "取消",
+        danger: true,
+        onConfirm: executeClose,
+      });
+      return;
+    }
+
+    executeClose();
   },
 
   updateTabContent: (id, content, markDirty = true) => {
@@ -651,6 +743,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ findBarOpen: true, findReplaceExpanded: withReplace }),
   closeFindBar: () => set({ findBarOpen: false }),
   setSettingsOpen: (open) => set({ settingsOpen: open }),
+  setQuickOpenVisible: (open) => set({ quickOpenVisible: open }),
+  openConfirmDialog: (dialog) => set({ confirmDialog: dialog }),
+  closeConfirmDialog: () => set({ confirmDialog: null }),
   setActiveHeadingIndex: (idx) => set({ activeHeadingIndex: idx }),
   requestJumpToHeading: (idx) => set({ pendingJumpHeadingIndex: idx }),
   clearPendingJump: () => set({ pendingJumpHeadingIndex: null, pendingJumpLine: null }),

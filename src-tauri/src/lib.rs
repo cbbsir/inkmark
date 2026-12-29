@@ -99,6 +99,7 @@ pub fn run() {
             commands::config::read_custom_theme,
             commands::config::get_themes_folder_path,
             commands::config::get_initial_files,
+            commands::diagram::render_plantuml,
         ])
         .build(tauri::generate_context!())
         .expect("error while building InkMark application");

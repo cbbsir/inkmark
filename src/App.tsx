@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Download, FolderOpen, FileCode, Copy, Printer } from "lucide-react";
+import { Download, FolderOpen, FileCode, Copy, Printer, Search } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { useAppStore } from "./store/useAppStore";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { TabBar } from "./components/TabBar";
 import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
 import { ConflictDialog } from "./components/ConflictDialog";
+import { ConfirmModal } from "./components/ConfirmModal";
+import { QuickOpenModal } from "./components/QuickOpenModal";
 import { SettingsModal } from "./components/SettingsModal";
 import {
   EditorContainer,
@@ -28,7 +31,12 @@ import {
 
 const MARKDOWN_RE = /\.(md|markdown|mdown|mkd)$/i;
 
-export const App: React.FC = () => {
+function isMacTauriRuntime(): boolean {
+  if (!isTauriRuntime() || typeof navigator === "undefined") return false;
+  return /Mac|Macintosh/i.test(navigator.platform || navigator.userAgent);
+}
+
+const AppInner: React.FC = () => {
   const initApp = useAppStore((s) => s.initApp);
   const newTab = useAppStore((s) => s.newTab);
   const openFileDialog = useAppStore((s) => s.openFileDialog);
@@ -42,6 +50,7 @@ export const App: React.FC = () => {
   const toggleEditorMode = useAppStore((s) => s.toggleEditorMode);
   const openFindBar = useAppStore((s) => s.openFindBar);
   const setSettingsOpen = useAppStore((s) => s.setSettingsOpen);
+  const setQuickOpenVisible = useAppStore((s) => s.setQuickOpenVisible);
   const setTheme = useAppStore((s) => s.setTheme);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const handleExternalFileChange = useAppStore((s) => s.handleExternalFileChange);
@@ -52,7 +61,30 @@ export const App: React.FC = () => {
   const toast = useAppStore((s) => s.toast);
 
   const editorRef = useRef<EditorContainerHandle | null>(null);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+
+  const macTauri = isMacTauriRuntime();
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [exportMenuOpen]);
 
   const handleExportHtml = useCallback(async () => {
     const state = useAppStore.getState();
@@ -164,6 +196,9 @@ export const App: React.FC = () => {
         case "open_settings":
           setSettingsOpen(true);
           break;
+        case "quick_open":
+          setQuickOpenVisible(!state.quickOpenVisible);
+          break;
         default:
           if (action.startsWith("fmt_")) {
             editorRef.current?.execFormat(action as FormatAction);
@@ -187,6 +222,7 @@ export const App: React.FC = () => {
       updateSettings,
       setTheme,
       setSettingsOpen,
+      setQuickOpenVisible,
     ]
   );
 
@@ -262,7 +298,10 @@ export const App: React.FC = () => {
       if (!mod) return;
 
       const key = e.key.toLowerCase();
-      if (key === "/") {
+      if (key === "p" && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        void handleMenuAction("quick_open");
+      } else if (key === "/") {
         e.preventDefault();
         void handleMenuAction("view_toggle_source");
       } else if (key === "s" && e.shiftKey) {
@@ -303,42 +342,54 @@ export const App: React.FC = () => {
   }, [handleMenuAction]);
 
   return (
-    <div
-      className="inkmark-app"
-      onClick={() => exportMenuOpen && setExportMenuOpen(false)}
-    >
+    <div className="inkmark-app">
       {customThemeCss && (
         <style id="inkmark-custom-theme">{customThemeCss}</style>
       )}
 
-      <header className="inkmark-topbar">
+      <header
+        className={`inkmark-topbar ${macTauri ? "is-mac-tauri" : ""}`}
+        data-tauri-drag-region
+      >
         <TabBar />
         <div className="inkmark-topbar-actions">
           <button
             type="button"
             className="inkmark-top-btn"
+            title="快速打开文件 (Cmd+P)"
+            aria-label="快速打开文件"
+            onClick={() => setQuickOpenVisible(true)}
+          >
+            <Search size={14} />
+          </button>
+
+          <button
+            type="button"
+            className="inkmark-top-btn"
             title="打开文件夹 (Cmd+Shift+O)"
+            aria-label="打开文件夹"
             onClick={() => void openFolderDialog()}
           >
             <FolderOpen size={15} />
           </button>
 
-          <div
-            className="inkmark-dropdown-wrap"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="inkmark-dropdown-wrap" ref={exportMenuRef}>
             <button
               type="button"
               className="inkmark-top-btn"
               title="导出与分享"
+              aria-label="导出与分享"
+              aria-haspopup="menu"
+              aria-expanded={exportMenuOpen}
               onClick={() => setExportMenuOpen((v) => !v)}
             >
               <Download size={15} />
             </button>
             {exportMenuOpen && (
-              <div className="inkmark-dropdown-menu">
+              <div className="inkmark-dropdown-menu" role="menu">
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setExportMenuOpen(false);
                     exportDocumentAsPdf();
@@ -348,6 +399,7 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setExportMenuOpen(false);
                     void handleExportHtml();
@@ -357,6 +409,7 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setExportMenuOpen(false);
                     void handleCopyRichText();
@@ -378,6 +431,8 @@ export const App: React.FC = () => {
       <StatusBar />
 
       <ConflictDialog />
+      <ConfirmModal />
+      <QuickOpenModal />
       <SettingsModal />
 
       {toast && (
@@ -388,3 +443,9 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
+export const App: React.FC = () => (
+  <ErrorBoundary>
+    <AppInner />
+  </ErrorBoundary>
+);

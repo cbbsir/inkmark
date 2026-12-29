@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlignCenter,
   Code2,
@@ -28,6 +28,45 @@ export const StatusBar: React.FC = () => {
 
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [wordPopoverOpen, setWordPopoverOpen] = useState(false);
+
+  const themeWrapRef = useRef<HTMLDivElement | null>(null);
+  const wordWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!themeMenuOpen && !wordPopoverOpen) return;
+
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        themeMenuOpen &&
+        themeWrapRef.current &&
+        !themeWrapRef.current.contains(target)
+      ) {
+        setThemeMenuOpen(false);
+      }
+      if (
+        wordPopoverOpen &&
+        wordWrapRef.current &&
+        !wordWrapRef.current.contains(target)
+      ) {
+        setWordPopoverOpen(false);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setThemeMenuOpen(false);
+        setWordPopoverOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [themeMenuOpen, wordPopoverOpen]);
 
   const activeTab = useMemo(
     () => tabs.find((t) => t.id === activeTabId) ?? tabs[0],
@@ -100,11 +139,13 @@ export const StatusBar: React.FC = () => {
           <span>打字机</span>
         </button>
 
-        <div className="inkmark-status-popover-wrap">
+        <div className="inkmark-status-popover-wrap" ref={themeWrapRef}>
           <button
             type="button"
-            className="inkmark-status-btn"
+            className={`inkmark-status-btn ${themeMenuOpen ? "is-active" : ""}`}
             title="切换主题"
+            aria-haspopup="menu"
+            aria-expanded={themeMenuOpen}
             onClick={() => {
               setThemeMenuOpen((v) => !v);
               setWordPopoverOpen(false);
@@ -115,11 +156,12 @@ export const StatusBar: React.FC = () => {
           </button>
 
           {themeMenuOpen && (
-            <div className="inkmark-status-popover">
+            <div className="inkmark-status-popover" role="menu">
               {BUILTIN_THEMES.map((t) => (
                 <button
                   key={t.id}
                   type="button"
+                  role="menuitem"
                   className="inkmark-popover-item"
                   onClick={() => {
                     void setTheme(t.id);
@@ -135,6 +177,7 @@ export const StatusBar: React.FC = () => {
                 <button
                   key={name}
                   type="button"
+                  role="menuitem"
                   className="inkmark-popover-item"
                   onClick={() => {
                     void setTheme(name);
@@ -149,11 +192,13 @@ export const StatusBar: React.FC = () => {
           )}
         </div>
 
-        <div className="inkmark-status-popover-wrap">
+        <div className="inkmark-status-popover-wrap" ref={wordWrapRef}>
           <button
             type="button"
-            className="inkmark-status-btn"
+            className={`inkmark-status-btn ${wordPopoverOpen ? "is-active" : ""}`}
             title="字数统计详情"
+            aria-haspopup="dialog"
+            aria-expanded={wordPopoverOpen}
             onClick={() => {
               setWordPopoverOpen((v) => !v);
               setThemeMenuOpen(false);

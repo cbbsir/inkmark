@@ -51,6 +51,10 @@ import {
   wysiwygSearchPlugin,
   wysiwygSearchPluginKey,
 } from "./milkdownPlugins";
+import { createDiagramBlockPlugin } from "./DiagramBlockView";
+import { useAppStore } from "../../store/useAppStore";
+import type { DiagramRenderOptions } from "../../lib/diagram";
+import "../../styles/diagrams.css";
 
 export type FormatAction =
   | "fmt_h1"
@@ -63,7 +67,9 @@ export type FormatAction =
   | "fmt_code_block"
   | "fmt_quote"
   | "fmt_task_list"
-  | "fmt_table";
+  | "fmt_table"
+  | "fmt_mermaid"
+  | "fmt_plantuml";
 
 export interface MilkdownEditorHandle {
   focus: () => void;
@@ -71,6 +77,8 @@ export interface MilkdownEditorHandle {
   jumpToHeading: (headingIndex: number) => void;
   execFormat: (action: FormatAction) => void;
   insertImage: (src: string, alt?: string) => void;
+  insertCodeBlock: (language: string, code: string) => void;
+  removeTrailingSlash: () => void;
   setSearch: (query: string, caseSensitive: boolean) => { count: number; activeIndex: number };
   findNext: () => { count: number; activeIndex: number };
   findPrev: () => { count: number; activeIndex: number };
@@ -118,6 +126,38 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
     const wrapRef = useRef<HTMLDivElement | null>(null);
     const [tableToolbarPos, setTableToolbarPos] = useState<{ top: number; left: number } | null>(null);
 
+    const themeId = useAppStore((s) => s.settings.theme);
+    const plantumlMode = useAppStore((s) => s.settings.plantumlMode);
+    const plantumlPath = useAppStore((s) => s.settings.plantumlPath);
+    const plantumlServerUrl = useAppStore((s) => s.settings.plantumlServerUrl);
+    const showToast = useAppStore((s) => s.showToast);
+
+    const diagramRenderOptionsRef = useRef<DiagramRenderOptions>({
+      themeId,
+      dark,
+      plantuml: {
+        mode: plantumlMode,
+        path: plantumlPath,
+        serverUrl: plantumlServerUrl,
+      },
+    });
+    diagramRenderOptionsRef.current = {
+      themeId,
+      dark,
+      plantuml: {
+        mode: plantumlMode,
+        path: plantumlPath,
+        serverUrl: plantumlServerUrl,
+      },
+    };
+    const showToastRef = useRef(showToast);
+    showToastRef.current = showToast;
+    const diagramRefreshListenersRef = useRef(new Set<() => void>());
+
+    useEffect(() => {
+      diagramRefreshListenersRef.current.forEach((listener) => listener());
+    }, [themeId, dark, plantumlMode, plantumlPath, plantumlServerUrl]);
+
     onChangeRef.current = onChange;
     onImageFileRef.current = onImageFile;
     onCodeCopiedRef.current = onCodeCopied;
@@ -126,6 +166,21 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
 
     const imagePlugin = useMemo(
       () => createLocalImageNodeViewPlugin(() => docPathRef.current),
+      []
+    );
+
+    const diagramPlugin = useMemo(
+      () =>
+        createDiagramBlockPlugin({
+          getRenderOptions: () => diagramRenderOptionsRef.current,
+          subscribeRefresh: (listener) => {
+            diagramRefreshListenersRef.current.add(listener);
+            return () => {
+              diagramRefreshListenersRef.current.delete(listener);
+            };
+          },
+          onSvgCopied: () => showToastRef.current("已复制图表 SVG", "success"),
+        }),
       []
     );
 
@@ -209,6 +264,7 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
           .use(indent)
           .use(trailing)
           .use(codeBlockComponent)
+          .use(diagramPlugin)
           .use(listener)
           .use(focusModePlugin)
           .use(interactiveTaskCheckboxPlugin)
@@ -294,6 +350,70 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
       });
     };
 
+    const insertCodeBlockInEditor = (language: string, code: string) => {
+      const editor = get();
+      if (!editor) return;
+      try {
+        editor.action((ctx) => {
+          const view = ctx.get(editorViewCtx);
+          const { state, dispatch } = view;
+          const codeBlockType = state.schema.nodes.code_block;
+          if (!codeBlockType) return;
+          const textNode = code ? state.schema.text(code) : null;
+          const blockNode = codeBlockType.create({ language }, textNode);
+          const { $from } = state.selection;
+          let tr = state.tr;
+          if (
+            state.selection.empty &&
+            $from.parent.type.name === "paragraph" &&
+            $from.parent.content.size === 0 &&
+            $from.depth >= 1
+          ) {
+            const from = $from.before($from.depth);
+            const to = $from.after($from.depth);
+            tr = tr.replaceWith(from, to, blockNode);
+          } else {
+            tr = tr.replaceSelectionWith(blockNode);
+          }
+          dispatch(tr.scrollIntoView());
+          view.focus();
+        });
+      } catch (err) {
+        console.error("Insert code block failed:", err);
+      }
+    };
+
+    const removeTrailingSlashInEditor = () => {
+      const editor = get();
+      if (!editor) return;
+      try {
+        editor.action((ctx) => {
+          const view = ctx.get(editorViewCtx);
+          const { state, dispatch } = view;
+          const { from, empty, $from } = state.selection;
+          if (!empty || from <= 0) return;
+
+          if ($from.parentOffset >= 1) {
+            const prevChar = state.doc.textBetween(from - 1, from, "\0", "\0");
+            if (prevChar === "/") {
+              dispatch(state.tr.delete(from - 1, from));
+              return;
+            }
+          }
+
+          // Also support inline slash filter tokens like `/mermaid` right before caret
+          const textBefore = $from.parent.textBetween(0, $from.parentOffset, "\0", "\0");
+          const slashMatch = textBefore.match(/(?:^|\s)(\/[^\s/]+)$/);
+          if (slashMatch) {
+            const tokenLen = slashMatch[1].length;
+            dispatch(state.tr.delete(from - tokenLen, from));
+          }
+        });
+      } catch (err) {
+        console.error("Remove trailing slash failed:", err);
+      }
+    };
+
     useImperativeHandle(ref, () => ({
       focus: () => {
         const editor = get();
@@ -377,6 +497,18 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
                 dispatch(state.tr.replaceSelectionWith(taskNode).scrollIntoView());
               });
               break;
+            case "fmt_mermaid":
+              insertCodeBlockInEditor(
+                "mermaid",
+                "flowchart TD\n  A[开始] --> B{条件判断}\n  B -->|是| C[执行任务]\n  B -->|否| D[结束]"
+              );
+              break;
+            case "fmt_plantuml":
+              insertCodeBlockInEditor(
+                "plantuml",
+                "@startuml\nAlice -> Bob: 请求数据\nBob --> Alice: 返回结果\n@enduml"
+              );
+              break;
           }
         } catch (err) {
           console.error("Format command failed:", err);
@@ -398,6 +530,8 @@ const MilkdownInner = React.forwardRef<MilkdownEditorHandle, MilkdownInnerProps>
           });
         }
       },
+      insertCodeBlock: insertCodeBlockInEditor,
+      removeTrailingSlash: removeTrailingSlashInEditor,
       setSearch: (query: string, caseSensitive: boolean) => {
         const editor = get();
         if (!editor) return { count: 0, activeIndex: 0 };

@@ -38,12 +38,16 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 38px;
+  height: 40px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 0 8px 0 4px;
+  padding: 0 8px 0 6px;
   user-select: none;
   flex-shrink: 0;
+}
+
+.inkmark-topbar.is-mac-tauri {
+  padding-left: 78px;
 }
 
 .inkmark-topbar-actions {
@@ -51,6 +55,7 @@ select {
   align-items: center;
   gap: 2px;
   padding-left: 8px;
+  flex-shrink: 0;
 }
 
 .inkmark-top-btn {
@@ -190,6 +195,12 @@ select {
   color: var(--text-primary);
 }
 
+.inkmark-tabbar-drag-spacer {
+  flex: 1;
+  min-width: 16px;
+  height: 100%;
+}
+
 /* ---------------- Main Layout ---------------- */
 .inkmark-main {
   display: flex;
@@ -292,6 +303,74 @@ select {
   color: var(--text-primary);
 }
 
+.inkmark-file-filter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 8px 6px;
+  padding: 0 7px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  transition: border-color 0.14s ease;
+}
+
+.inkmark-file-filter-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+.inkmark-file-filter-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.inkmark-file-filter-input::placeholder {
+  color: var(--text-muted);
+}
+
+.inkmark-file-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.inkmark-file-filter-clear:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.inkmark-tree-inline-row {
+  background: var(--bg-hover);
+}
+
+.inkmark-tree-inline-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
 .inkmark-tree-scroll,
 .inkmark-outline-scroll,
 .inkmark-search-results {
@@ -339,10 +418,12 @@ select {
 }
 
 .inkmark-outline-item {
+  position: relative;
   display: block;
   width: 100%;
   text-align: left;
   border: none;
+  border-left: 2.5px solid transparent;
   background: transparent;
   padding: 5px 12px;
   font-size: 13px;
@@ -352,6 +433,7 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .inkmark-outline-item.level-1 {
@@ -367,7 +449,8 @@ select {
 .inkmark-outline-item.is-active {
   color: var(--accent);
   background: var(--bg-active);
-  font-weight: 500;
+  border-left-color: var(--accent);
+  font-weight: 600;
 }
 
 .inkmark-sidebar-empty {
@@ -516,11 +599,13 @@ select {
 
 .inkmark-context-menu {
   position: fixed;
-  z-index: 60;
-  min-width: 150px;
+  z-index: 70;
+  min-width: 154px;
   padding: 4px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
+  border-radius: 9px;
+  background: var(--bg-glass, var(--bg-elevated));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
 }
@@ -536,15 +621,25 @@ select {
   background: transparent;
   font-size: 12.5px;
   text-align: left;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
-.inkmark-context-menu button:hover {
+.inkmark-context-menu button:hover:not(:disabled) {
   background: var(--bg-hover);
+}
+
+.inkmark-context-menu button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .inkmark-context-menu button.is-danger {
   color: var(--danger);
+}
+
+.inkmark-context-menu button.is-danger:hover:not(:disabled) {
+  background: var(--danger-soft, rgba(207, 34, 46, 0.1));
 }
 
 /* ---------------- Editor Host ---------------- */
@@ -1078,8 +1173,10 @@ select {
   z-index: 40;
   min-width: 175px;
   padding: 5px;
-  border-radius: 9px;
-  background: var(--bg-elevated);
+  border-radius: 10px;
+  background: var(--bg-glass, var(--bg-elevated));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
 }
@@ -1124,10 +1221,12 @@ select {
   top: 32px;
   right: 0;
   z-index: 50;
-  min-width: 170px;
+  min-width: 174px;
   padding: 5px;
-  border-radius: 9px;
-  background: var(--bg-elevated);
+  border-radius: 10px;
+  background: var(--bg-glass, var(--bg-elevated));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
 }
@@ -1187,6 +1286,24 @@ select {
   filter: brightness(1.06);
 }
 
+.inkmark-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 7px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.inkmark-btn-danger:hover {
+  filter: brightness(1.06);
+}
+
 .inkmark-btn-secondary {
   display: inline-flex;
   align-items: center;
@@ -1228,21 +1345,35 @@ select {
   align-items: center;
   justify-content: center;
   background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .inkmark-modal {
   width: 460px;
   max-width: calc(100vw - 32px);
   border-radius: 12px;
-  background: var(--bg-elevated);
+  background: var(--bg-glass, var(--bg-elevated));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-md);
   padding: 18px 20px;
 }
 
 .inkmark-modal.is-settings {
-  width: 540px;
+  width: 560px;
+}
+
+.inkmark-modal-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inkmark-confirm-danger-icon {
+  color: var(--danger);
+  flex-shrink: 0;
 }
 
 .inkmark-modal-header {
@@ -1318,6 +1449,398 @@ select {
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   font-size: 12.5px;
+}
+
+.inkmark-setting-row.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.inkmark-setting-label-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inkmark-setting-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.inkmark-setting-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.inkmark-setting-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* Custom Toggle Switch */
+.inkmark-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: none;
+  border-radius: 999px;
+  background: var(--switch-track, var(--border-color));
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.inkmark-switch.is-checked {
+  background: var(--accent);
+}
+
+.inkmark-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.inkmark-switch.is-checked .inkmark-switch-thumb {
+  transform: translateX(16px);
+}
+
+/* Custom Styled Range Slider */
+.inkmark-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inkmark-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 150px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--slider-pct, 50%),
+    var(--border-color) var(--slider-pct, 50%),
+    var(--border-color) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.inkmark-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.inkmark-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.inkmark-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.inkmark-slider-value {
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Segmented Control */
+.inkmark-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.inkmark-segmented button {
+  height: 25px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.inkmark-segmented button:hover {
+  color: var(--text-primary);
+}
+
+.inkmark-segmented button.is-active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------------- QuickOpen Modal (Cmd+P) ---------------- */
+.inkmark-quickopen-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 13vh;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.inkmark-quickopen-modal {
+  width: 540px;
+  max-width: calc(100vw - 32px);
+  border-radius: 12px;
+  background: var(--bg-glass, var(--bg-elevated));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.inkmark-quickopen-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inkmark-quickopen-search-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.inkmark-quickopen-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.inkmark-quickopen-input::placeholder {
+  color: var(--text-muted);
+}
+
+.inkmark-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.inkmark-quickopen-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.inkmark-quickopen-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.inkmark-quickopen-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inkmark-quickopen-item.is-selected {
+  background: var(--bg-active);
+}
+
+.inkmark-quickopen-file-icon {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.inkmark-quickopen-item.is-selected .inkmark-quickopen-file-icon {
+  color: var(--accent);
+}
+
+.inkmark-quickopen-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.inkmark-quickopen-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-quickopen-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.inkmark-quickopen-subtitle {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inkmark-quickopen-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.inkmark-quickopen-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ---------------- ErrorBoundary Recovery Card ---------------- */
+.inkmark-error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.inkmark-error-card {
+  width: 440px;
+  max-width: 100%;
+  padding: 28px 26px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.inkmark-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--danger-soft, rgba(207, 34, 46, 0.1));
+  color: var(--danger);
+}
+
+.inkmark-error-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.inkmark-error-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.inkmark-error-detail {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--danger);
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.inkmark-error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
 }
 
 /* ---------------- Toast ---------------- */

@@ -3,14 +3,16 @@
   --bg-primary: #ffffff;
   --bg-secondary: #f6f8fa;
   --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.86);
   --bg-hover: rgba(15, 23, 42, 0.055);
-  --bg-active: rgba(15, 118, 110, 0.1);
+  --bg-active: rgba(9, 105, 218, 0.09);
   --text-primary: #1f2328;
   --text-secondary: #57606a;
-  --text-muted: #8c959f;
+  --text-muted: #76808b;
   --accent: #0969da;
   --accent-soft: rgba(9, 105, 218, 0.12);
   --danger: #cf222e;
+  --danger-soft: rgba(207, 34, 46, 0.1);
   --border-color: #d0d7de;
   --border-subtle: #eaeef2;
   --code-bg: #f6f8fa;
@@ -20,9 +22,10 @@
   --table-header-bg: #f6f8fa;
   --table-stripe-bg: #fafbfc;
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.14);
+  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.14);
   --search-highlight: rgba(255, 212, 59, 0.45);
   --search-highlight-current: rgba(255, 146, 43, 0.65);
+  --switch-track: #cfd7df;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
   --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",

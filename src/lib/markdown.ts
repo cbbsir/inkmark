@@ -214,6 +214,16 @@ function greet(name: string): string {
 console.log(greet("Typora Lover"));
 \`\`\`
 
+## 图表渲染示例（Mermaid）
+
+\`\`\`mermaid
+flowchart LR
+  A[Markdown 源码] --> B[InkMark 实时解析]
+  B --> C{图表引擎}
+  C -->|离线内置| D[Mermaid SVG]
+  C -->|本地或服务| E[PlantUML SVG]
+\`\`\`
+
 ---
 
 点击顶部菜单 **文件 → 打开文件夹** 或直接将本地 \`.md\` 文件拖入窗口即可开始写作。

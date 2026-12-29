@@ -1,0 +1,230 @@
+/* ---------------- Diagram Block (Mermaid & PlantUML) ---------------- */
+.inkmark-prose .inkmark-diagram-block {
+  position: relative;
+  margin: 1.35em 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.inkmark-prose .inkmark-diagram-block:hover,
+.inkmark-prose .inkmark-diagram-block.is-editing {
+  border-color: var(--border-color);
+}
+
+.inkmark-prose .inkmark-diagram-block.is-editing {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.inkmark-diagram-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.inkmark-diagram-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inkmark-diagram-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.inkmark-diagram-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.inkmark-diagram-status {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.inkmark-diagram-status.is-error {
+  color: var(--danger);
+}
+
+.inkmark-diagram-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.inkmark-diagram-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.inkmark-diagram-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.inkmark-diagram-btn.is-active {
+  background: var(--accent-soft, var(--bg-active));
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.inkmark-diagram-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Source Code Drawer */
+.inkmark-diagram-editor {
+  display: none;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--code-bg);
+}
+
+.inkmark-prose .inkmark-diagram-block.is-editing .inkmark-diagram-editor {
+  display: flex;
+}
+
+.inkmark-diagram-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  line-height: 1.55;
+  tab-size: 2;
+  box-sizing: border-box;
+}
+
+.inkmark-diagram-editor-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-top: 1px dashed var(--border-subtle);
+  user-select: none;
+}
+
+/* Error Banner */
+.inkmark-diagram-error {
+  display: none;
+  margin: 10px 14px 0;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--danger);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.inkmark-diagram-error.is-visible {
+  display: block;
+}
+
+/* Preview Canvas */
+.inkmark-prose .inkmark-diagram-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  padding: 18px 16px;
+  background: var(--bg-primary);
+  overflow-x: auto;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.inkmark-prose .inkmark-diagram-preview:hover {
+  background: var(--bg-primary);
+}
+
+.inkmark-prose .inkmark-diagram-preview svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.inkmark-diagram-placeholder {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 10px 0;
+  user-select: none;
+}
+
+/* Print & Standalone HTML Export */
+@media print {
+  .inkmark-prose .inkmark-diagram-block {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .inkmark-diagram-toolbar,
+  .inkmark-diagram-editor,
+  .inkmark-diagram-error {
+    display: none !important;
+  }
+
+  .inkmark-prose .inkmark-diagram-preview {
+    padding: 8px 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .inkmark-prose .inkmark-diagram-preview svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
