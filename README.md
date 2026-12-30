@@ -13,10 +13,10 @@
 
 | 安装包类型 | 适用方式 | 体积 | 一键下载 |
 | :--- | :--- | :---: | :--- |
-| **macOS 一键安装包（推荐）** | 双击运行系统安装向导，自动安装到 `/Applications/MdEditor.app` 并注册 `.md` 文件关联 | 4.8 MB | [下载 MdEditor_0.2.0_arm64.pkg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/MdEditor_0.2.0_arm64.pkg) |
-| **macOS 磁盘镜像包** | 双击挂载后，将 `MdEditor.app` 拖入 `Applications` 文件夹 | 5.2 MB | [下载 MdEditor_0.2.0_arm64.dmg](https://github.com/cbbsir/inkmark/releases/download/v0.2.0/MdEditor_0.2.0_arm64.dmg) |
+| **macOS 一键安装包（推荐）** | 双击运行系统安装向导，自动安装到 `/Applications/MdEditor.app` 并注册 `.md` 文件关联 | 4.8 MB | [下载 MdEditor_0.2.0_arm64.pkg](https://github.com/cbbsir/mdeditor/releases/download/v0.2.0/MdEditor_0.2.0_arm64.pkg) |
+| **macOS 磁盘镜像包** | 双击挂载后，将 `MdEditor.app` 拖入 `Applications` 文件夹 | 5.2 MB | [下载 MdEditor_0.2.0_arm64.dmg](https://github.com/cbbsir/mdeditor/releases/download/v0.2.0/MdEditor_0.2.0_arm64.dmg) |
 
-> 查看所有历史发布与变更说明：[GitHub Releases](https://github.com/cbbsir/inkmark/releases/tag/v0.2.0)
+> 查看所有历史发布与变更说明：[GitHub Releases](https://github.com/cbbsir/mdeditor/releases/tag/v0.2.0)
 
 ### 安装步骤
 
